@@ -1,0 +1,83 @@
+#HomeContainer {
+	text-align: center;
+	align: center middle;
+	margin: 0 0 0 0; /* space outside widget down right up left*/
+}
+#DelayContainer {
+	text-align: center;
+	align: center middle;
+	margin: 0 0 0 0; /* space outside widget*/
+}
+#BlowerContainer {
+	align: center middle;
+	margin: 0 0 0 0;
+}
+/*
+#my_widget {
+	position: absolute;
+	offset-x: 10; left 
+	offset-y: 10;  top  
+}
+*/
+#blendbutton{
+	border: round grey;
+	margin: 0 2 2 0;
+	border: none;
+}
+#test {
+	border: none;
+	text-align: center ;
+
+}
+Button {
+	height: auto;
+	background: transparent;
+	border: round grey;
+	text-align: center;
+/*	color: red; */
+	margin: 0 0 0 0; /* space outside widget*/
+	padding: 0 0 0 0;/* space intside widget*/
+	width: 25;
+	text-style: none;
+}
+Button:hover {
+	background-tint: red;
+	border: round orange;
+	text-style: none;
+}
+
+Input {
+	height: auto;
+	text-align: center;
+	background: transparent;
+	border: round grey;
+/*	color: red; */
+	margin: 0 0 0 0; /* space outside widget*/
+	padding: 0 0 0 0;/* space intside widget*/
+	width: 25;
+}
+Input:hover {
+	border: round cyan;
+}
+Static {
+	height: auto;
+	background: transparent;
+	text-align: center;
+	margin: 0 0 0 0; /* space outside widget*/
+	padding: 0 0 0 0;/* space intside widget*/
+	width: 25;
+}
+#my_widget {
+	border: round grey;
+	margin: 0 0 1 0; /* space outside widget*/
+}
+#CassePreformes{
+	border: round grey;
+	margin: 0 0 1 0; /* space outside widget*/
+}
+#PertePreforms{
+	border: round grey;
+}
+#title {
+	margin: 0 0 1 0; /* space outside widget*/
+}
