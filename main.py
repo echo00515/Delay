@@ -1,9 +1,11 @@
 #! /usr/bin/env /home/echo/Delay/bin/python 
 from textual.app import App
+from textual.scrollbar import ScrollBar
 from textual.screen import Screen
 from textual.widgets import  Input, Static, Button ,Footer
-from textual.containers import Vertical
+from textual.containers import Vertical, VerticalScroll 
 from random import randint
+import time
 
 # blending 
 def gradient(text, start_color, end_color):
@@ -30,7 +32,7 @@ class Home(Screen):
         with Vertical(id="HomeContainer"):
             yield Static(gradient("Delay and Casse Calculator!",(155,80,20),(0,255,55)),id="blendbutton")
             yield Button(gradient("Delay Screen",start_color,end_color),id="Delay_Button")
-            yield Button(gradient("Filler Screen",start_color,end_color),id="Filler_Button")
+            yield Button(gradient("Filler Screen",end_color,start_color),id="Filler_Button")
             yield Button(gradient("Blower Screen",start_color,end_color),id="Blower_Button")
     def on_button_pressed(self,event: Button.Pressed) -> None:
         match event.button.id:
@@ -78,33 +80,68 @@ class Delay(Screen):
 # casse filler
 class CasseFiller(Screen):
     def compose(self):
-        with Vertical(id="FillerContainer"):
-            yield Button("home",id="go_home")
+        with VerticalScroll(id="FillerContainer"):
+            yield Static(gradient("FILLER CASSE!",start_color,end_color),id="title")
+            yield Input(placeholder="E.SOUT",id="ESout")
+            yield Input(placeholder="NIVEAU REMPLISSAGE",id="NiveauRemplissage")
+            yield Input(placeholder="MQ BOUCHON",id="MqBouchon")
+            yield Input(placeholder="CUMUL CASSE 2",id="CumulCasse")
+            yield Static(gradient("CUMUL CASSE 1",end_color,start_color), id="CumulCasse1")
+            yield Static(gradient("CUMUL CASSE 2",start_color,end_color), id="CumulCasse2")
+            yield Static(gradient("E.SOUT C1 C2",end_color,start_color),id="ESoutC1C2")
+            yield Static(gradient("CASSE",start_color,end_color), id="FillerCasse")
+            yield Button(gradient("enter",end_color,start_color),id="enter")
+            yield Button(gradient("home",start_color,end_color),id="go_home")
+    def calculate_filler_casse(self) -> float:
+        try:
+            cumulcasse1 = int(self.query_one("#NiveauRemplissage").value) + int(self.query_one("#MqBouchon").value)
+            cumulcasse2 = int(self.query_one("#CumulCasse").value)
+            esoutc1c2 = int(self.query_one("#ESout").value) - (cumulcasse1 + cumulcasse2)
+            fillercasse = ((cumulcasse1 + cumulcasse2) / esoutc1c2) * 100
+            return cumulcasse1, cumulcasse2, esoutc1c2, f"{fillercasse:.2f}"
+        except ValueError:
+            pass
+
     def on_button_pressed(self, event: Button.Pressed) -> None:
         match event.button.id:
             case "go_home":
                 self.app.push_screen("home")
+            case "enter":
+                try:
+                    cumulcasse1,cumulcasse2, esoutc1c2, fillercasse = self.calculate_filler_casse()
+                    self.query_one("#CumulCasse1").update( f" {gradient("CUMUL 1: "+str(cumulcasse1), start_color,end_color)}")  
+
+                    self.query_one("#CumulCasse2").update(f"{gradient("CUMUL 2: "+str(cumulcasse2), end_color,start_color)}")
+                    self.query_one("#ESoutC1C2").update(f"{gradient("E.SOUT C1 C2: "+str(esoutc1c2), start_color,end_color)}")
+                    self.query_one("#FillerCasse").update(f"{gradient("FiLLER CASSE: "+str(fillercasse), end_color,start_color)}")
+                except TypeError:
+                    pass
+
 # casse blower
 class CasseBlower(Screen):
     def compose(self):
-        with Vertical(id="BlowerContainer"):
+        with VerticalScroll(id="BlowerContainer"):
             yield Static(gradient("Casse Soufleuse",start_color, end_color),id="title")
             yield Input(placeholder="Compteure Bouteilles",id="CompteureBoutielles")
             yield Input(placeholder="Compteure E.Soufleuse",id="CompteureSoufleuse" )
             yield Input(placeholder="Perte Bouteilles",id="PerteBouteilles")
+            yield Input(placeholder="Preforme non inser",id="PreformeNonInsorie")
+            yield Input(placeholder="Bouteilles prelevee",id="BouteillesPrelevee")
             yield Static(gradient("Perte Preformes",start_color,end_color),id="PertePreforms")
             yield Static(gradient("Casse Soufleuse",start_color,end_color),id="CassePreformes")
+            yield Static(gradient("sum",start_color,end_color),id="Sum")
             yield Button(gradient("enter",start_color,end_color),id="enter")
             yield Button(gradient("home",start_color,end_color),id="go_home")
     def calculate_casse(self) -> float:
         try:
             compteure_bouteilles = int(self.query_one("#CompteureBoutielles").value)
             coumpteure_soufleuse = int(self.query_one("#CompteureSoufleuse").value)
-            #perte_preformes = int(self.query_one("#PertePreforms").value)
-            perte_bouteilles = int(self.query_one("#PerteBouteilles").value)
-            get_perte_preformes = coumpteure_soufleuse - compteure_bouteilles
+            perte_bouteilles = int(self.query_one("#PerteBouteilles").value) + int(self.query_one("#BouteillesPrelevee").value)
+            preforme_non_inser = int(self.query_one("#PreformeNonInsorie").value)
+            get_perte_preformes = (coumpteure_soufleuse - compteure_bouteilles) + preforme_non_inser
             soufleuse_casse = ((get_perte_preformes + perte_bouteilles) / coumpteure_soufleuse) * 100
-            return get_perte_preformes,f"{soufleuse_casse:.2f}"
+            sum = compteure_bouteilles + perte_bouteilles + get_perte_preformes
+            return get_perte_preformes,f"{soufleuse_casse:.2f}",sum
         except ValueError:
             pass
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -113,9 +150,10 @@ class CasseBlower(Screen):
                 self.app.push_screen("home")
             case "enter":
                 try:
-                    wasted_preform,blower_casse = self.calculate_casse()
-                    self.query_one("#CassePreformes").update(f"{gradient(blower_casse,start_color,end_color)}")
-                    self.query_one("#PertePreforms").update(f"{gradient(wasted_preform,start_color,end_color)}")
+                    wasted_preform, blower_casse, sum = self.calculate_casse()
+                    self.query_one("#CassePreformes").update(f"{gradient("casse: "+blower_casse,start_color,end_color)}%")
+                    self.query_one("#PertePreforms").update(f"{gradient("preforms: "+ str(wasted_preform),start_color,end_color)}")
+                    self.query_one("#Sum").update(f"{gradient("sum: "+ str(sum), end_color, start_color)}")
                 except TypeError:
                     pass
 

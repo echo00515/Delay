@@ -12,6 +12,9 @@
 	align: center middle;
 	margin: 0 0 0 0;
 }
+#FillerContainer {
+	align: center middle;
+}
 /*
 #my_widget {
 	position: absolute;
@@ -73,11 +76,39 @@ Static {
 }
 #CassePreformes{
 	border: round grey;
-	margin: 0 0 1 0; /* space outside widget*/
+	margin: 0 0 0 0; /* space outside widget*/
+}
+#Sum {
+	border: round grey;
+	margin: 0 0 1 0;
 }
 #PertePreforms{
 	border: round grey;
 }
 #title {
 	margin: 0 0 1 0; /* space outside widget*/
+}
+/*
+#enter {
+	offset: 38 -20;
+	width: auto;
+}
+#go_home {
+	offset: 38 -20;
+	width: auto;
+}
+*/
+
+#CumulCasse1 {
+	border: round grey;
+}
+#CumulCasse2 {
+	border: round grey;
+}
+#ESoutC1C2 {
+	border: round grey;
+}
+#FillerCasse {
+	border: round grey;
+	margin: 0 0 1 0;
 }
