@@ -1,3 +1,12 @@
+#Exit {
+	offset: 64 -11;
+	width: auto;
+}
+#ColorsInUse {
+	offset: 47 -11;
+	margin: 2 0 0 0;
+	width: auto;
+}
 #HomeContainer {
 	text-align: center;
 	align: center middle;

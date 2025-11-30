@@ -25,15 +25,19 @@ end_color = (randint(0,255),randint(0,255),randint(0,255))
 # hoe
 class Home(Screen):
     BINDINGS = [
+        ("s","colors_in_use","show colors in use"),
+        ("h","hide_colors_in_use","hide colors in use"),
             ]
 
     CSS_PATH = "style.css"
     def compose(self):
         with Vertical(id="HomeContainer"):
-            yield Static(gradient("Delay and Casse Calculator!",(155,80,20),(0,255,55)),id="blendbutton")
+            yield Static(gradient("Delay and Casse Calculator!",end_color,start_color),id="blendbutton")
             yield Button(gradient("Delay Screen",start_color,end_color),id="Delay_Button")
             yield Button(gradient("Filler Screen",end_color,start_color),id="Filler_Button")
             yield Button(gradient("Blower Screen",start_color,end_color),id="Blower_Button")
+        yield Button(gradient("EXIT", end_color,start_color),id="Exit")
+        yield Static(id="ColorsInUse")
     def on_button_pressed(self,event: Button.Pressed) -> None:
         match event.button.id:
             case "Delay_Button":
@@ -42,6 +46,14 @@ class Home(Screen):
                 self.app.push_screen("CasseFiller")
             case "Blower_Button":
                 self.app.push_screen("CasseBlower")
+            case "Exit":
+                self.app.exit()
+    def action_colors_in_use(self):
+        self.query_one("#ColorsInUse").update(f"{gradient(f"start_color: {start_color}  end_color: {end_color}", end_color, start_color)}")
+    def action_hide_colors_in_use(self):
+        self.query_one("#ColorsInUse").update("")
+    def action_exit_app(self):
+        self.app.exit()
 # delay screen
 class Delay(Screen):
     BINDINGS = [
@@ -158,6 +170,9 @@ class CasseBlower(Screen):
                     pass
 
 class MyApp(App):
+    BINDINGS=[
+            ("q","exit","exit")
+            ]
     def on_mount(self):
         # register all screens
         self.install_screen(Home(),name="home")
@@ -166,6 +181,8 @@ class MyApp(App):
         self.install_screen(CasseBlower(),name="CasseBlower")
         # start with home screen 
         self.push_screen("home")
+    def action_exit(self):
+        self.app.exit()
 
 
 app = MyApp()
