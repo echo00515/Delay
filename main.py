@@ -3,7 +3,7 @@ from textual.app import App
 from textual.scrollbar import ScrollBar
 from textual.screen import Screen
 from textual.widgets import  Input, Static, Button ,Footer
-from textual.containers import Vertical, VerticalScroll 
+from textual.containers import Vertical, VerticalScroll, Center 
 from random import randint
 import time
 
@@ -22,11 +22,17 @@ def gradient(text, start_color, end_color):
 start_color = (randint(0,255),randint(0,255),randint(0,255))
 end_color = (randint(0,255),randint(0,255),randint(0,255))
 
-# hoe
+def reset_colors():
+    global start_color, end_color
+    start_color = (randint(0,255),randint(0,255),randint(0,255))
+    end_color = (randint(0,255),randint(0,255),randint(0,255))
+reset_colors()
+# home
 class Home(Screen):
     BINDINGS = [
         ("s","colors_in_use","show colors in use"),
         ("h","hide_colors_in_use","hide colors in use"),
+        ("r","reset_colors","reset colors"),
             ]
 
     CSS_PATH = "style.css"
@@ -36,8 +42,9 @@ class Home(Screen):
             yield Button(gradient("Delay Screen",start_color,end_color),id="Delay_Button")
             yield Button(gradient("Filler Screen",end_color,start_color),id="Filler_Button")
             yield Button(gradient("Blower Screen",start_color,end_color),id="Blower_Button")
-        yield Button(gradient("EXIT", end_color,start_color),id="Exit")
-        yield Static(id="ColorsInUse")
+            yield Button(gradient("EXIT", end_color,start_color),id="Exit")
+        with Center(id="HomeSubContainer"):
+            yield Static(id="ColorsInUse")
     def on_button_pressed(self,event: Button.Pressed) -> None:
         match event.button.id:
             case "Delay_Button":
@@ -52,6 +59,9 @@ class Home(Screen):
         self.query_one("#ColorsInUse").update(f"{gradient(f"start_color: {start_color}  end_color: {end_color}", end_color, start_color)}")
     def action_hide_colors_in_use(self):
         self.query_one("#ColorsInUse").update("")
+    def action_reset_colors(self):
+        reset_colors()
+        self.refresh(recompose=True)
     def action_exit_app(self):
         self.app.exit()
 # delay screen
@@ -135,11 +145,12 @@ class CasseBlower(Screen):
         with VerticalScroll(id="BlowerContainer"):
             yield Static(gradient("Casse Soufleuse",start_color, end_color),id="title")
             yield Input(placeholder="Compteure Bouteilles",id="CompteureBoutielles")
-            yield Input(placeholder="Compteure E.Soufleuse",id="CompteureSoufleuse" )
-            yield Input(placeholder="Perte Bouteilles",id="PerteBouteilles")
-            yield Input(placeholder="Preforme non inser",id="PreformeNonInsorie")
-            yield Input(placeholder="Bouteilles prelevee",id="BouteillesPrelevee")
-            yield Static(gradient("Perte Preformes",start_color,end_color),id="PertePreforms")
+            yield Input(placeholder="Preform Rejected",id="PreformRejected")
+            yield Input(placeholder="Preform Not Inserted",id="PreformeNonInsorie")
+            yield Input(placeholder="bottles rejected",id="PerteBouteilles")
+            yield Input(placeholder="Bottles Picked Up",id="BouteillesPrelevee")
+            yield Static(gradient("Sum Preform",start_color,end_color),id="PertePreforms")
+            yield Static(gradient("Sum Bottles",end_color,start_color),id="SumBottles")
             yield Static(gradient("Casse Soufleuse",start_color,end_color),id="CassePreformes")
             yield Static(gradient("sum",start_color,end_color),id="Sum")
             yield Button(gradient("enter",start_color,end_color),id="enter")
@@ -147,13 +158,13 @@ class CasseBlower(Screen):
     def calculate_casse(self) -> float:
         try:
             compteure_bouteilles = int(self.query_one("#CompteureBoutielles").value)
-            coumpteure_soufleuse = int(self.query_one("#CompteureSoufleuse").value)
+            preform_rejected = int(self.query_one("#PreformRejected").value)
             perte_bouteilles = int(self.query_one("#PerteBouteilles").value) + int(self.query_one("#BouteillesPrelevee").value)
             preforme_non_inser = int(self.query_one("#PreformeNonInsorie").value)
-            get_perte_preformes = (coumpteure_soufleuse - compteure_bouteilles) + preforme_non_inser
-            soufleuse_casse = ((get_perte_preformes + perte_bouteilles) / coumpteure_soufleuse) * 100
+            get_perte_preformes = preform_rejected + preforme_non_inser
+            soufleuse_casse = ((get_perte_preformes + perte_bouteilles) / compteure_bouteilles) * 100
             sum = compteure_bouteilles + perte_bouteilles + get_perte_preformes
-            return get_perte_preformes,f"{soufleuse_casse:.2f}",sum
+            return get_perte_preformes,perte_bouteilles,f"{soufleuse_casse:.2f}",sum
         except ValueError:
             pass
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -162,9 +173,10 @@ class CasseBlower(Screen):
                 self.app.push_screen("home")
             case "enter":
                 try:
-                    wasted_preform, blower_casse, sum = self.calculate_casse()
+                    wasted_preform,sum_bottles,blower_casse, sum = self.calculate_casse()
                     self.query_one("#CassePreformes").update(f"{gradient("casse: "+blower_casse,start_color,end_color)}%")
-                    self.query_one("#PertePreforms").update(f"{gradient("preforms: "+ str(wasted_preform),start_color,end_color)}")
+                    self.query_one("#PertePreforms").update(f"{gradient("Sum Preform: "+ str(wasted_preform),start_color,end_color)}")
+                    self.query_one("#SumBottles").update(f"{gradient("Sum Bottles: "+ str(sum_bottles),end_color, start_color)}")
                     self.query_one("#Sum").update(f"{gradient("sum: "+ str(sum), end_color, start_color)}")
                 except TypeError:
                     pass

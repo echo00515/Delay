@@ -1,16 +1,21 @@
+Screen {
+	align: center middle;
+}
 #Exit {
-	offset: 64 -11;
 	width: auto;
 }
 #ColorsInUse {
-	offset: 47 -11;
 	margin: 2 0 0 0;
 	width: auto;
 }
+
 #HomeContainer {
 	text-align: center;
 	align: center middle;
 	margin: 0 0 0 0; /* space outside widget down right up left*/
+}
+#HomeSubContainer {
+	align: center middle;
 }
 #DelayContainer {
 	text-align: center;
@@ -92,6 +97,9 @@ Static {
 	margin: 0 0 1 0;
 }
 #PertePreforms{
+	border: round grey;
+}
+#SumBottles {
 	border: round grey;
 }
 #title {
